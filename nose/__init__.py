@@ -5,7 +5,7 @@ from nose.tools import with_setup
 
 __author__ = 'Jason Pellerin'
 __versioninfo__ = (1, 3, 7)
-__version__ = '.'.join(map(str, __versioninfo__))
+__version__ = '.'.join(map(str, __versioninfo__)) + '.post1'
 
 __all__ = [
     'main', 'run', 'run_exit', 'runmodule', 'with_setup',

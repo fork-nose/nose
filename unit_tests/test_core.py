@@ -13,6 +13,14 @@ class NullLoader:
     def loadTestsFromNames(self, names):
         return unittest.TestSuite()
 
+
+class TestVersion(unittest.TestCase):
+
+    def test_version_identity(self):
+        self.assertEqual(nose.__versioninfo__, (1, 3, 7))
+        self.assertEqual(nose.__version__, '1.3.7.post1')
+
+
 class TestAPI_run(unittest.TestCase):
 
     def test_restore_stdout(self):
