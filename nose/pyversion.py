@@ -8,6 +8,15 @@ import types
 import inspect
 import nose.util
 
+PY3 = sys.version_info >= (3, 0)
+if PY3:
+    if sys.version_info < (3, 3):
+        from collections import Callable
+    else:
+        from collections.abc import Callable
+else:
+    Callable = None
+
 __all__ = ['make_instancemethod', 'cmp_to_key', 'sort_list', 'ClassType',
            'TypeType', 'UNICODE_STRINGS', 'unbound_method', 'ismethod',
            'bytes_', 'is_base_exception', 'force_unicode', 'exc_to_unicode',

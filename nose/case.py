@@ -8,6 +8,7 @@ import unittest
 from inspect import isfunction
 from nose.config import Config
 from nose.failure import Failure # for backwards compatibility
+from nose.pyversion import Callable, PY3
 from nose.util import resolve_name, test_address, try_run
 
 log = logging.getLogger(__name__)
@@ -26,7 +27,8 @@ class Test(unittest.TestCase):
     __test__ = False # do not collect
     def __init__(self, test, config=None, resultProxy=None):
         # sanity check
-        if not callable(test):
+        if not (PY3 and isinstance(test, Callable) or
+                not PY3 and callable(test)):
             raise TypeError("nose.case.Test called with argument %r that "
                             "is not callable. A callable is required."
                             % test)

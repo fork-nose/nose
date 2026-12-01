@@ -106,6 +106,7 @@ import os
 import sys
 from inspect import isfunction
 from nose.plugins.base import Plugin
+from nose.pyversion import Callable, PY3
 from nose.util import tolist
 
 log = logging.getLogger('nose.plugins.attrib')
@@ -238,7 +239,8 @@ class AttributeSelector(Plugin):
             match = True
             for key, value in group:
                 attr = get_method_attr(method, cls, key)
-                if callable(value):
+                if (PY3 and isinstance(value, Callable) or
+                        not PY3 and callable(value)):
                     if not value(key, method, cls):
                         match = False
                         break

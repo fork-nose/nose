@@ -7,6 +7,7 @@ import re
 import sys
 import textwrap
 import tokenize
+from nose.pyversion import Callable, PY3
 
 try:
     from cStringIO import StringIO
@@ -181,14 +182,16 @@ class Expander:
             # Clean this junk up
             try:
                 val = self.locals[tok]
-                if callable(val):
+                if (PY3 and isinstance(val, Callable) or
+                        not PY3 and callable(val)):
                     val = tok
                 else:
                     val = repr(val)
             except KeyError:
                 try:
                     val = self.globals[tok]
-                    if callable(val):
+                    if (PY3 and isinstance(val, Callable) or
+                            not PY3 and callable(val)):
                         val = tok
                     else:
                         val = repr(val)

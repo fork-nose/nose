@@ -14,6 +14,7 @@ import sys
 import unittest
 from nose.case import Test
 from nose.config import Config
+from nose.pyversion import Callable, PY3
 from nose.proxy import ResultProxyFactory
 from nose.util import isclass, resolve_name, try_run
 
@@ -102,7 +103,8 @@ class LazySuite(unittest.TestSuite):
     def _set_tests(self, tests):
         self._precache = []
         is_suite = isinstance(tests, unittest.TestSuite)
-        if callable(tests) and not is_suite:
+        if (PY3 and isinstance(tests, Callable) or
+                not PY3 and callable(tests)) and not is_suite:
             self.test_generator = tests()
         elif is_suite:
             # Suites need special treatment: they must be called like
@@ -454,7 +456,9 @@ class ContextSuiteFactory(object):
             ancestors.pop()
 
     def findContext(self, tests):
-        if callable(tests) or isinstance(tests, unittest.TestSuite):
+        if (PY3 and isinstance(tests, Callable) or
+                not PY3 and callable(tests) or
+                isinstance(tests, unittest.TestSuite)):
             return None
         context = None
         for test in tests:
@@ -537,7 +541,9 @@ class ContextSuiteFactory(object):
 
     def wrapTests(self, tests):
         log.debug("wrap %s", tests)
-        if callable(tests) or isinstance(tests, unittest.TestSuite):
+        if (PY3 and isinstance(tests, Callable) or
+                not PY3 and callable(tests) or
+                isinstance(tests, unittest.TestSuite)):
             log.debug("I won't wrap")
             return tests
         wrapped = []

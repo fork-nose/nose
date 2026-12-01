@@ -12,6 +12,7 @@ people watching your demo think all of your tests pass.
 """
 from nose.plugins.base import Plugin
 from nose.case import Test
+from nose.pyversion import Callable, PY3
 import logging
 import unittest
 
@@ -80,7 +81,8 @@ class TestSuite(unittest.TestSuite):
     def __init__(self, tests=(), conf=None):
         self.conf = conf
         # Exec lazy suites: makes discovery depth-first
-        if callable(tests):
+        if (PY3 and isinstance(tests, Callable) or
+                not PY3 and callable(tests)):
             tests = tests()
         log.debug("TestSuite(%r)", tests)
         unittest.TestSuite.__init__(self, tests)

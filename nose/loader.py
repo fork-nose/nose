@@ -14,7 +14,7 @@ import sys
 import unittest
 import types
 from inspect import isfunction
-from nose.pyversion import unbound_method, ismethod
+from nose.pyversion import Callable, PY3, unbound_method, ismethod
 from nose.case import FunctionTestCase, MethodTestCase
 from nose.failure import Failure
 from nose.config import Config
@@ -250,7 +250,8 @@ class TestLoader(unittest.TestLoader):
             try:
                 for test in g():
                     test_func, arg = self.parseGeneratedTest(test)
-                    if not callable(test_func):
+                    if not (PY3 and isinstance(test_func, Callable) or
+                            not PY3 and callable(test_func)):
                         test_func = getattr(m, test_func)
                     yield FunctionTestCase(test_func, arg=arg, descriptor=g)
             except KeyboardInterrupt:
@@ -283,11 +284,13 @@ class TestLoader(unittest.TestLoader):
             try:
                 for test in g():
                     test_func, arg = self.parseGeneratedTest(test)
-                    if not callable(test_func):
+                    if not (PY3 and isinstance(test_func, Callable) or
+                            not PY3 and callable(test_func)):
                         test_func = unbound_method(c, getattr(c, test_func))
                     if ismethod(test_func):
                         yield MethodTestCase(test_func, arg=arg, descriptor=g)
-                    elif callable(test_func):
+                    elif (PY3 and isinstance(test_func, Callable) or
+                          not PY3 and callable(test_func)):
                         # In this case we're forcing the 'MethodTestCase'
                         # to run the inline function as its test call,
                         # but using the generator method as the 'method of
